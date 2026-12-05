@@ -1,11 +1,12 @@
 ---
-title: "GeneFold-VD: The Context Database for AI Agents"
+title: "GeneFold-VD: The Context Database"
 description: "Turn embedding vectors into searchable context. Discover why GeneFold-VD brings spectral search, persistent memory, and compact context together for AI agents."
 layout: engineering-article
 permalink: /engineering/007.html
 author: "Genefold AI"
 date: "2026-12-05"
 published: true
+draft: false
 category: "Systems"
 tags:
   - Context Engineering
@@ -15,13 +16,23 @@ tags:
   - GeneFold-VD
 ---
 <div class="eng-article__body">
-  <p>Your agent's memory should grow with its experience. Its prompt should grow only with the task.</p>
+  <p>Your agent's memory should grow with its history, this means avoiding passing a long-context over and over.
+    The prompt should grow with the task without loosing tokens for unused history chunks.</p>
 
-  <p>Every conversation, document, tool result, and decision adds useful context. Keeping all of it in the model's working window makes that history expensive to carry. Replacing it with summaries loses the details that future questions may need. The better architecture is a searchable collection of records: retain the source, retrieve the relevant evidence, and give the model what it needs now.</p>
+  <p>Every conversation, document, tool result, and decision adds useful context. Keeping all of it in the model's
+    working window makes that history expensive to carry. Replacing it with summaries loses the details that future
+    questions may need. The better architecture (as argumented in the papers mentioned below) is a searchable
+    collection of records: retain the source, retrieve the relevant evidence, and give the model what it needs now.</p>
 
-  <p><strong>GeneFold-VD is Genefold AI LTD's spectral-first context database for embedding vectors.</strong> It brings our spectral-search research into persistent retrieval infrastructure, with an ArrowSpace-powered Community edition and a commercial embedding-kernel engine.</p>
+  <p><strong>GeneFold-VD is Genefold AI's spectral-first context database for embedding vectors.</strong>
+    It brings our spectral-search research into persistent retrieval infrastructure, with an ArrowSpace-powered
+    Community edition (Open Source with license Apache-2.0) and a commercial embedding-kernel engine.</p>
 
-  <p>Our position is straightforward: <strong>GeneFold-VD is the best choice for teams making corpus-aware retrieval the foundation of agent memory.</strong> It combines a richer view of your embeddings with durable collections and a practical path from open-source adoption to commercial deployment.</p>
+  <p><strong>GeneFold-VD is the best choice for teams making corpus-aware retrieval
+    the foundation of agent memory.</strong> It combines a richer view of your embeddings with durable collections
+    and a practical path from open-source adoption to commercial deployment. It is the first infrastructural and analytical
+    tool of its kind, a vector database that already embeds analytical tools for text. Spectral search and spectral
+    analysis in the same solution.</p>
 
   <h2 id="papers">The need for a context database</h2>
 

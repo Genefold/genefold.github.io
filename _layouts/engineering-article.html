@@ -6,7 +6,9 @@
   <title>{{ page.title | escape }} — Genefold Engineering</title>
   <meta name="description" content="{{ page.description | escape }}" />
   <link rel="canonical" href="{{ page.url | absolute_url }}" />
+  {% if page.draft != false %}
   <meta name="robots" content="noindex,nofollow" />
+  {% endif %}
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Genefold AI" />
   <meta property="og:title" content="{{ page.title | escape }}" />
@@ -99,7 +101,7 @@
             <span>{{ page.author | escape }}</span>
             <span>{{ page.date | date: '%-d %b %Y' }}</span>
             <span>{{ page.category | default: 'Engineering' | escape }}</span>
-            <span>Draft preview</span>
+            {% if page.draft != false %}<span>Draft preview</span>{% endif %}
           </div>
         </header>
 
