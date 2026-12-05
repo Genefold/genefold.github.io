@@ -92,13 +92,13 @@
       <article class="eng-article">
         <a class="eng-article__back" href="{{ '/engineering/' | relative_url }}">&larr; All engineering notes</a>
         <header>
-          <span class="eng-article__eyebrow">006 &mdash; {{ page.category | default: 'Engineering' | escape }}</span>
+          <span class="eng-article__eyebrow">{{ page.name | split: '.' | first | escape }} &mdash; {{ page.category | default: 'Engineering' | escape }}</span>
           <h1 class="eng-article__title">{{ page.title | escape }}</h1>
           <p class="eng-article__subtitle">{{ page.description | escape }}</p>
           <div class="eng-article__meta">
             <span>{{ page.author | escape }}</span>
             <span>{{ page.date | date: '%-d %b %Y' }}</span>
-            <span>Research Note</span>
+            <span>{{ page.category | default: 'Engineering' | escape }}</span>
             <span>Draft preview</span>
           </div>
         </header>
