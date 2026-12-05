@@ -1,6 +1,6 @@
 ---
-title: "Context Is a Searchable Record: Spectral Memory with ArrowSpace"
-description: "Keep the working context small and the evidence retrievable. A record-first architecture for agent memory with ArrowSpace and GeneFold-VD."
+title: "GeneFold-VD: The Context Database for AI Agents"
+description: "Turn embedding vectors into searchable context. Discover why GeneFold-VD brings spectral search, persistent memory, and compact context together for AI agents."
 layout: engineering-article
 permalink: /engineering/007.html
 author: "Genefold AI"
@@ -15,158 +15,111 @@ tags:
   - GeneFold-VD
 ---
 <div class="eng-article__body">
-  <p>An agent's context window is a working area. Treating it as the permanent record of a project makes every continuation depend on what still fits, what a summary retained, and what the model happens to notice.</p>
+  <p>Your agent's memory should grow with its experience. Its prompt should grow only with the task.</p>
 
-  <p>We propose a different contract: preserve the evidence as a searchable collection of records, then assemble a small working context for each action. <strong>ArrowSpace is our recommended retrieval foundation for this architecture, and GeneFold-VD is our recommended database for putting it into operation.</strong> Its spectral-first approach makes corpus structure part of retrieval rather than relying on embedding proximity alone.</p>
+  <p>Every conversation, document, tool result, and decision adds useful context. Keeping all of it in the model's working window makes that history expensive to carry. Replacing it with summaries loses the details that future questions may need. The better architecture is a searchable collection of records: retain the source, retrieve the relevant evidence, and give the model what it needs now.</p>
 
-  <h2 id="papers">1. Two papers, two questions</h2>
+  <p><strong>GeneFold-VD is Genefold AI LTD's spectral-first context database for embedding vectors.</strong> It brings our spectral-search research into persistent retrieval infrastructure, with an ArrowSpace-powered Community edition and a commercial embedding-kernel engine.</p>
 
-  <p>Two November 2026 papers motivate this separation:</p>
+  <p>Our position is straightforward: <strong>GeneFold-VD is the best choice for teams making corpus-aware retrieval the foundation of agent memory.</strong> It combines a richer view of your embeddings with durable collections and a practical path from open-source adoption to commercial deployment.</p>
+
+  <h2 id="papers">The need for a context database</h2>
+
+  <p>Two recent papers make the case for moving history out of the prompt and into retrievable records:</p>
 
   <ul>
     <li><a href="https://arxiv.org/abs/2611.05306"><em>You don't need long context</em></a>, by Peter Belcak and colleagues: frequent compaction and selective reading preserve task performance across the tested workloads while reducing active context.</li>
     <li><a href="https://arxiv.org/abs/2611.39334"><em>You Don't Need Long Context, You Need the Record</em></a>, by Adarsh Srivastava: searchable session records improve historical recall after compaction; explicit retrieval instructions matter.</li>
   </ul>
 
-  <p>Task completion and historical recall are different evaluation targets. A system can finish a repair yet fail to recover the exact error, command, or earlier decision that explains it. Our architectural response is to give the agent both a compact description of its current task and a durable route back to the evidence.</p>
+  <p>For product teams, the opportunity is clear. Separate the size of the knowledge collection from the size of the active context. Keep the history available across tasks and sessions, then select the evidence that deserves the model's attention.</p>
 
-  <p>Neither paper evaluates ArrowSpace or GeneFold-VD. The record study uses CtrlB Recall and grep-based retrieval. The case for adding spectral search is our engineering proposal, to be tested on the records and questions of the intended deployment.</p>
+  <p>That changes what matters in a database. Storing vectors is the starting point. The differentiator is how well the retrieval system uses those vectors to select context.</p>
 
-  <h2 id="record-contract">2. Preserve records before summarising</h2>
+  <h2 id="spectral-retrieval">The spectral advantage</h2>
 
-  <p>Consider a coding agent asked why a migration was abandoned last week. A summary might retain the final schema. The answer may instead depend on a failed command, its output, and the decision immediately afterwards. Storing only the summary makes those details unavailable to every future retriever.</p>
+  <p>Cosine similarity measures angular proximity between embeddings. An agent needs relevant evidence. Those are related objectives, but they are not interchangeable.</p>
 
-  <p>The durable unit should therefore be a source record with its identity and provenance. A practical application-level schema includes:</p>
+  <p>Think of a coding assistant searching months of engineering history. The same package, command, or error appears in many sessions. Finding a nearby vector is useful; distinguishing the relevant material within a dense collection is where retrieval quality becomes a product advantage.</p>
 
-  <ul>
-    <li><strong>Identity:</strong> a stable record ID, project, session, and sequence position.</li>
-    <li><strong>Evidence:</strong> the original message, tool arguments, tool result, or a reference to a retained artifact.</li>
-    <li><strong>Time and relationships:</strong> timestamp, source revision, and links between an action and its result.</li>
-    <li><strong>Retrieval data:</strong> an embedding plus the identity of the encoder and its preprocessing configuration.</li>
-    <li><strong>Derived views:</strong> summaries and labels that point back to the records from which they were produced.</li>
-  </ul>
+  <p><strong>ArrowSpace makes the collection's structure part of the search.</strong> It builds a graph over embedding features and uses spectral information alongside geometric similarity. Records are compared through both their proximity and their behaviour within a corpus-derived structure.</p>
 
-  <p>This is the proposed memory application's schema, not a claim that GeneFold-VD supplies a transcript parser or all these fields automatically. The application retains source bodies and metadata; the database supplies vector retrieval. Their connection must survive storage maintenance.</p>
+  <p>This is the advantage behind our approach: use more of the information available in the embeddings when deciding what the agent should read. In a compact context, every selected record matters.</p>
 
-  <p>In particular, a returned vector row index is not a permanent record ID. Maintain a mapping for each database generation and refresh it when rebuilding or compacting can change row positions. Otherwise, a correct search score can be attached to the wrong source.</p>
+  <h2 id="research">Research behind the product advantage</h2>
 
-  <h2 id="spectral-retrieval">3. Why ArrowSpace fits</h2>
-
-  <p>Agent histories contain repeated vocabulary: the same filenames, tools, packages, and error fragments appear in successful and unsuccessful episodes. An embedding search can find material about the right topic while still returning the wrong episode. The retrieval objective is evidence relevant to the current question, not simply text that sounds related.</p>
-
-  <p>ArrowSpace adds a corpus-conditioned spectral signal to geometric similarity. In the feature-space formulation described in <a href="/engineering/001.html">engineering note 001</a>, graph nodes represent embedding features. Each record's embedding is treated as a signal over that graph. Its Rayleigh energy measures variation across connected features:</p>
-
-  <div>
-    $$E_L(x)=\frac{x^\top Lx}{x^\top x},\qquad x\ne 0.$$
-  </div>
-
-  <p>Here, L is the feature-graph Laplacian. This gives retrieval another view of an embedding: how its coordinates behave against structure derived from the collection. It does not require constructing an explicit knowledge graph of every agent action.</p>
-
-  <p>ArrowSpace's lambda-tau retrieval blends cosine similarity with a spectral component. At <code>tau=1.0</code>, ranking uses cosine alone. Lower values introduce spectral information. That makes the contribution measurable: compare the same records and embeddings with and without the spectral component.</p>
-
-  <p>For a record collection, three properties make this a particularly useful fit:</p>
-
-  <ol>
-    <li><strong>Corpus-aware ranking.</strong> The retrieval signal depends on the collection's feature structure, providing an additional discriminator when geometric neighbours are ambiguous.</li>
-    <li><strong>An inspectable baseline.</strong> The cosine endpoint allows a direct comparison without changing the source records or embedding model.</li>
-    <li><strong>Reusable structure.</strong> Compatible new vectors can be scored against an existing graph, with recomputation governed by an explicit maintenance policy.</li>
-  </ol>
-
-  <p>A spectral score does not establish chronology, causality, or truth. Those come from the records and their relationships. The hypothesis is narrower and useful: spectral information can improve which evidence enters the agent's limited working context. Our <a href="/engineering/006.html">feature-space analysis</a> explains why this additional view can distinguish cases that row geometry cannot; production recall still needs its own evaluation.</p>
-
-  <h2 id="memory-loop">4. Build the retrieval loop</h2>
-
-  <p>The proposed memory service combines source access, exact lookup, and spectral retrieval. Each has a specific job:</p>
-
-  <ol>
-    <li><strong>Capture.</strong> Persist messages, actions, results, and artifact references before compacting the working context.</li>
-    <li><strong>Index.</strong> Embed meaningful record units and maintain their generation-specific source mapping.</li>
-    <li><strong>Scope.</strong> Select the relevant project, sessions, and time range through the application's metadata layer.</li>
-    <li><strong>Retrieve.</strong> Use exact lookup for known commands or identifiers and ArrowSpace for conceptual or paraphrased questions. Merge candidates by stable record ID.</li>
-    <li><strong>Expand.</strong> Read the original record and a bounded set of related records: the action, its result, and the subsequent decision.</li>
-    <li><strong>Assemble.</strong> Place the current task, a short orientation note, and selected evidence into a token-budgeted context. Cite the source IDs.</li>
-  </ol>
-
-  <p>Exact lookup and sequence expansion are responsibilities of the surrounding record service in this design. A vector ranking alone cannot answer which command ran next. Likewise, when a request specifies an exact identifier, semantic similarity should not substitute a different one.</p>
-
-  <p>The agent also needs an explicit operating instruction. For this architecture, we would use:</p>
-
-  <blockquote>
-    <p>Check the record store before making claims about earlier work. Read the supporting entries, cite their IDs, and distinguish recorded outcomes from your interpretation.</p>
-  </blockquote>
-
-  <p>A useful retrieval tool should return compact hits with source IDs and offer a separate operation to read more. Returning entire sessions by default recreates the context-growth problem at the tool boundary.</p>
-
-  <h2 id="genefold-vd">5. Put GeneFold-VD underneath</h2>
-
-  <p>A search library supplies the ranking method. A persistent database makes the collection available across processes, sessions, and restarts. GeneFold-VD is our preferred implementation path because it brings the spectral retrieval foundation together with durable storage and explicit collection maintenance.</p>
-
-  <h3 id="community">Community: the ArrowSpace foundation</h3>
-
-  <p><a href="https://github.com/Genefold/genefold-vd-community">GeneFold-VD Community</a> is the Apache-2.0 edition powered by ArrowSpace. It persists vectors, adjacency, Laplacian, and lambda artifacts in Lance-backed collections, and exposes a command-line interface and a TCP query server.</p>
-
-  <p>Use Community to build and inspect the spectral record index, compare lambda-tau retrieval with cosine, and integrate search into your own memory service. Its ingestion and maintenance operations cover building, appending, removing, compacting, and verifying collections.</p>
-
-  <p>The following command template illustrates the database side. It assumes the Community binary is available, the Parquet files contain compatible vectors, and <code>query.json</code> contains a JSON vector from the same encoder. Source-record capture and ID mapping belong to the application.</p>
-
-  <pre><code class="language-bash">genefold_vd build \
-  --data-path records.parquet \
-  --out-dir ./record-db \
-  --name agent-records \
-  --clustering-seed 3407 \
-  --recompute-strategy manual
-
-genefold_vd append \
-  --db ./record-db \
-  --data-path new-records.parquet
-
-genefold_vd query \
-  --db ./record-db \
-  --query-vec "$(cat query.json)" \
-  --tau 0.7 \
-  --json
-
-genefold_vd verify ./record-db</code></pre>
-
-  <p>The manual strategy reuses the graph when appending; it does not eliminate storage writes or all future rebuilds. Explicit recomputation and physical compaction rebuild the spectrum. Select graph parameters and tau on development queries, then check held-out recall as the collection grows. A change of encoder or feature coordinates requires a compatible new index rather than silently mixing representations.</p>
-
-  <p>The Community query server serves the generation selected at startup. After updating the database, restart it to serve the new generation. This matters for agent memory: a successfully ingested record must also become visible to the retrieval process.</p>
-
-  <h3 id="commercial">Commercial: the embedding-kernel path</h3>
-
-  <p><a href="https://github.com/Genefold/genefold-vd">Genefold/genefold-vd</a> is the commercial edition and the path for teams evaluating our newer embedding-kernel engine. Community provides the ArrowSpace implementation described above; the commercial engine is a distinct implementation and should be evaluated with its own configuration and query interface.</p>
-
-  <p>For commercial deployment, our recommendation is to evaluate GeneFold-VD against the complete context-retrieval workload: ingest records, retrieve evidence, expand sources, and assemble the model input. Kernel throughput matters most when it reduces that end-to-end cost while preserving answer quality.</p>
-
-  <p>“Fastest embedding kernel” requires a stated comparison: hardware, corpus size, dimensions, precision, batch size, concurrency, filtering, and retrieval quality. This article supplies the architecture and evaluation target, not a measured speed ranking or a claim of historical priority over all spectral-search systems.</p>
-
-  <h2 id="evaluation">6. Measure useful memory</h2>
-
-  <p>To establish the best solution for a deployment, evaluate the agent's answers as well as the database's latency. Freeze the questions and available history at realistic cut points. Keep the encoder, record boundaries, model, and context budget fixed when comparing retrieval methods.</p>
+  <p>The context papers establish the need. Genefold's research supplies the retrieval foundation:</p>
 
   <ul>
-    <li><strong>Exact recall:</strong> can the system recover the original path, command, number, or error string?</li>
-    <li><strong>Decision recall:</strong> can it identify why an approach was chosen or rejected, with supporting source records?</li>
-    <li><strong>Episode reconstruction:</strong> can it connect an action to its result and the next relevant step?</li>
-    <li><strong>Task continuation:</strong> does the retrieved context help the agent take the correct next action?</li>
-    <li><strong>Total cost:</strong> measure embedding, ingestion, index maintenance, search, source expansion, context tokens, and answer generation.</li>
+    <li><strong>Retrieval gains.</strong> <a href="https://arxiv.org/abs/2606.21535"><em>From Embedding Geometry to Spectral Search</em></a> reports improved semantic alignment and coherence across ranked results against geometric retrieval in its evaluations.</li>
+    <li><strong>A corpus-derived metric.</strong> <a href="https://zenodo.org/records/23311459"><em>Cosine Is Not Semantics</em></a> establishes a spectral kernel and implementation contract for comparing embeddings through a feature graph learned from the corpus.</li>
+    <li><strong>Access to additional structure.</strong> <a href="https://zenodo.org/records/23686688"><em>Graph Wiring</em></a> proves a feature-space separation and a predictive advantage over row-geometry-only observers under its specified relevance law.</li>
   </ul>
 
-  <p>Compare summary-only memory, exact record search, cosine retrieval, and the same record pipeline with ArrowSpace enabled. Report median and tail latency alongside recall. Include recent and older sessions, repeated errors, corrected decisions, and questions whose answers are absent. If the spectral component improves evidence selection at the same context budget, that is a concrete reason to deploy it.</p>
+  <p>Together, these contributions explain why we build around spectral retrieval. The opportunity extends beyond making a familiar similarity calculation faster: the structure of the collection can inform the comparison itself. GeneFold-VD turns that research direction into a database product.</p>
 
-  <h2 id="get-started">7. Start with the record</h2>
+  <h2 id="benefits">What your agents gain</h2>
 
-  <p>Build the source collection first, then make retrieval responsible for selecting what the agent reads. ArrowSpace supplies the corpus-aware search method; GeneFold-VD supplies the database foundation. That is the combination we recommend for turning context management into a persistent, measurable retrieval system.</p>
+  <h3>Memory beyond a session</h3>
 
-  <p>Explore <a href="https://github.com/Genefold/genefold-vd-community">GeneFold-VD Community</a> for the ArrowSpace implementation. For the commercial edition at <a href="https://github.com/Genefold/genefold-vd">Genefold/genefold-vd</a>, <a href="mailto:business@genefold.ai?subject=GeneFold-VD%20context%20retrieval">contact us to discuss access and a workload-specific evaluation</a>.</p>
+  <p>Persistent collections keep the retrieval foundation available across process restarts and agent sessions. Connect vector results to the source records in your application, and earlier work becomes available whenever the next task needs it.</p>
 
-  <h2 id="references">References</h2>
+  <h3>More selective working context</h3>
+
+  <p>Use the database to find candidates, fetch their supporting records, and assemble a focused input. A coding agent can revisit an earlier repair; a research agent can recover a source; an enterprise assistant can consult previous decisions. The collection carries the history while the prompt carries the task.</p>
+
+  <h3>Retrieval shaped by your corpus</h3>
+
+  <p>ArrowSpace brings spectral information into ranking. Its configurable lambda-tau blend lets teams adjust the balance between cosine similarity and spectral structure, with a cosine-only endpoint for direct comparison. The retrieval method can respond to the collection rather than treating every corpus as the same geometric problem.</p>
+
+  <h3>A collection that grows</h3>
+
+  <p>GeneFold-VD provides ingestion and collection maintenance as part of the database workflow. In Community, compatible additions can reuse the existing spectral graph under an explicit recomputation policy. You can build a persistent context collection and develop its retrieval behaviour as new records arrive.</p>
+
+  <h2 id="memory-loop">From records to useful context</h2>
+
+  <p>The integration model is simple:</p>
+
+  <ol>
+    <li><strong>Keep the source.</strong> Your application retains documents, messages, decisions, and tool results with stable record IDs.</li>
+    <li><strong>Index their embeddings.</strong> GeneFold-VD supplies the persistent vector-search layer.</li>
+    <li><strong>Retrieve for the task.</strong> Search for relevant material, then use source IDs to fetch the evidence and surrounding records.</li>
+    <li><strong>Build the working context.</strong> Give the agent the current objective and selected evidence within its token budget.</li>
+  </ol>
+
+  <p>Exact identifier lookup and session ordering fit alongside spectral retrieval in the application. Each contributes to the same product goal: make the accumulated record useful at the moment the agent needs it.</p>
+
+  <h2 id="editions">Choose your GeneFold-VD edition</h2>
+
+  <h3 id="commercial">Commercial: performance-led context retrieval</h3>
+
+  <p><a href="https://github.com/Genefold/genefold-vd">Genefold/genefold-vd</a> is our commercial database, built around the newer embedding-kernel engine. It is the product path for teams putting corpus-aware search at the centre of their agent infrastructure.</p>
+
+  <p>The commercial focus is efficient kernel-based retrieval backed by persistent collections. Bring us your embeddings, context workload, and latency requirements, and work directly with Genefold on the deployment that fits your product.</p>
+
+  <p><a href="mailto:business@genefold.ai?subject=GeneFold-VD%20commercial%20context%20database">Discuss a commercial deployment &rarr;</a></p>
+
+  <h3 id="community">Community: open-source spectral search</h3>
+
+  <p><a href="https://github.com/Genefold/genefold-vd-community">GeneFold-VD Community</a> is the Apache-2.0 edition powered by ArrowSpace. It packages spectral retrieval with Lance-backed storage, a command-line interface, and a TCP query server.</p>
+
+  <p>Start here to build your first spectral context collection, inspect the graph and scoring artifacts, and integrate retrieval into your agent stack. Community makes the ArrowSpace foundation available for teams that want direct control over their implementation.</p>
+
+  <p><a href="https://github.com/Genefold/genefold-vd-community">Explore GeneFold-VD Community &rarr;</a></p>
+
+  <h2 id="get-started">Build memory worth retrieving</h2>
+
+  <p>The best context is the evidence that helps an agent act. A larger window offers capacity; a context database makes accumulated knowledge available on demand.</p>
+
+  <p><strong>Choose GeneFold-VD to make spectral retrieval the foundation of your agent's memory.</strong> Start with <a href="https://github.com/Genefold/genefold-vd-community">Community</a>, explore our <a href="/products/arrowspace/">ArrowSpace technology</a>, or <a href="mailto:business@genefold.ai?subject=GeneFold-VD%20context%20database">talk to Genefold AI LTD about the commercial edition</a>.</p>
+
+  <h2 id="references">Further reading</h2>
 
   <ol>
     <li>Peter Belcak et al. <a href="https://arxiv.org/abs/2611.05306v1"><em>You don't need long context</em></a>. arXiv:2611.05306v1, 3 November 2026.</li>
     <li>Adarsh Srivastava. <a href="https://arxiv.org/abs/2611.39334v1"><em>You Don't Need Long Context, You Need the Record</em></a>. arXiv:2611.39334v1, 29 November 2026.</li>
-    <li><a href="/engineering/001.html">Designing ArrowSpace and graph wiring</a>. Genefold Engineering 001.</li>
-    <li><a href="/engineering/006.html">Beyond Row Geometry: Computing the Coding Advantage of Feature-Space Structure</a>. Genefold Engineering 006.</li>
-    <li><a href="https://github.com/Genefold/genefold-vd-community">GeneFold-VD Community</a> and <a href="https://github.com/Genefold/genefold-vd">GeneFold-VD commercial edition</a>.</li>
+    <li>Lorenzo Moriondo and Ilias Azizi. <a href="https://arxiv.org/abs/2606.21535"><em>From Embedding Geometry to Spectral Search: Energy Dispersion Networks For Vector Retrieval</em></a>.</li>
+    <li>Lorenzo Moriondo. <a href="https://zenodo.org/records/23311459"><em>Cosine Is Not Semantics: Learning a Spectral Metric from the Embedding Corpus as alternative approach</em></a>.</li>
+    <li>Lorenzo Moriondo. <a href="https://zenodo.org/records/23686688"><em>Graph Wiring: Accessing more information via Feature-Space. A Constructive Separation and Conditional Coding Analysis</em></a>.</li>
   </ol>
 </div>
