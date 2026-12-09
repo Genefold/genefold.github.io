@@ -5,11 +5,20 @@
   <link href="https://www.genefold.ai/engineering/" rel="alternate"/>
   <link href="https://www.genefold.ai/feed.xml" rel="self"/>
   <id>https://www.genefold.ai/engineering/</id>
-  <updated>2026-08-27T00:00:00Z</updated>
+  <updated>2026-12-05T00:00:00Z</updated>
   <author>
     <name>Genefold AI</name>
     <uri>https://www.genefold.ai/</uri>
   </author>
+  <entry>
+    <title>GeneFold-VD: The Context Database</title>
+    <link href="https://www.genefold.ai/engineering/007.html" rel="alternate"/>
+    <id>https://www.genefold.ai/engineering/007.html</id>
+    <published>2026-12-05T00:00:00Z</published>
+    <updated>2026-12-05T00:00:00Z</updated>
+    <author><name>Genefold AI</name></author>
+    <summary>Turn embedding vectors into searchable context with GeneFold-VD. Discover the spectral advantage, persistent agent memory, and the Community and commercial editions.</summary>
+  </entry>
   <entry>
     <title>Synthetic Data That Teaches: A Feedback Loop for Training Beyond Static Corpora</title>
     <link href="https://www.genefold.ai/engineering/005.html" rel="alternate"/>

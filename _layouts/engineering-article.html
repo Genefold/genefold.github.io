@@ -6,7 +6,9 @@
   <title>{{ page.title | escape }} — Genefold Engineering</title>
   <meta name="description" content="{{ page.description | escape }}" />
   <link rel="canonical" href="{{ page.url | absolute_url }}" />
+  {% if page.draft != false %}
   <meta name="robots" content="noindex,nofollow" />
+  {% endif %}
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Genefold AI" />
   <meta property="og:title" content="{{ page.title | escape }}" />
@@ -92,14 +94,14 @@
       <article class="eng-article">
         <a class="eng-article__back" href="{{ '/engineering/' | relative_url }}">&larr; All engineering notes</a>
         <header>
-          <span class="eng-article__eyebrow">006 &mdash; {{ page.category | default: 'Engineering' | escape }}</span>
+          <span class="eng-article__eyebrow">{{ page.name | split: '.' | first | escape }} &mdash; {{ page.category | default: 'Engineering' | escape }}</span>
           <h1 class="eng-article__title">{{ page.title | escape }}</h1>
           <p class="eng-article__subtitle">{{ page.description | escape }}</p>
           <div class="eng-article__meta">
             <span>{{ page.author | escape }}</span>
             <span>{{ page.date | date: '%-d %b %Y' }}</span>
-            <span>Research Note</span>
-            <span>Draft preview</span>
+            <span>{{ page.category | default: 'Engineering' | escape }}</span>
+            {% if page.draft != false %}<span>Draft preview</span>{% endif %}
           </div>
         </header>
 
